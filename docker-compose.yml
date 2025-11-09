@@ -1,0 +1,82 @@
+services:
+  #  Product Service (Django)
+  product-service:
+    build: ./product-service
+    container_name: product-service
+    volumes:
+      - ./product-service:/app
+    ports:
+      - "8001:8000"
+    environment:
+      - POSTGRES_DB=product_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_HOST=product-db
+      - POSTGRES_PORT=5432
+      - DEBUG=1
+    depends_on:
+      - product-db
+
+  #  Inventory Service (Django)
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory-service
+    volumes:
+      - ./inventory-service:/app
+    ports:
+      - "8002:8000"
+    environment:
+      - POSTGRES_DB=inventory_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_HOST=inventory-db
+      - POSTGRES_PORT=5432
+      - DEBUG=1
+    depends_on:
+      - inventory-db
+
+  #  Product Database (PostgreSQL)
+  product-db:
+    image: postgres:15
+    container_name: product-db
+    restart: always
+    environment:
+      - POSTGRES_DB=product_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5433:5432"  # expose for external connections
+    volumes:
+      - product_data:/var/lib/postgresql/data
+
+  #  Inventory Database (PostgreSQL)
+  inventory-db:
+    image: postgres:15
+    container_name: inventory-db
+    restart: always
+    environment:
+      - POSTGRES_DB=inventory_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5434:5432"  # expose for external connections
+    volumes:
+      - inventory_data:/var/lib/postgresql/data
+
+  #  pgAdmin for managing both DBs via UI
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: always
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@local.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    depends_on:
+      - product-db
+      - inventory-db
+
+volumes:
+  product_data:
+  inventory_data:
